@@ -236,6 +236,11 @@ def toy_batches(count=32, size=16, length=10, vocab=60):
     return out
 
 
+def without_masks(params):
+    """GPT-2 checkpoints store the causal mask as h.0.attn.bias, next to the real bias h.0.attn.c_attn.bias."""
+    return {k: v for k, v in params.items() if not k.endswith((".attn.bias", ".attn.masked_bias"))}
+
+
 def run(name, count):
     from huggingface_hub import hf_hub_download, model_info
     from safetensors.numpy import load_file
@@ -246,9 +251,8 @@ def run(name, count):
     revision = model_info(name).sha
     get = lambda f: hf_hub_download(name, f, revision=revision)  # noqa: E731
     heads = json.loads(Path(get("config.json")).read_text())["n_head"]
-    params = load_file(get("model.safetensors"))
-    params = {k: v for k, v in params.items() if not k.endswith(("attn.bias", "masked_bias"))}  # stored causal masks
-    scores, cost = compare(params, heads, ioi(Tokenizer.from_file(get("tokenizer.json")), count, SEED))
+    params = without_masks(load_file(get("model.safetensors")))
+    scores, cost = compare(params, heads, ioi(Tokenizer.from_file(get("tokenizer.json")).compile(), count, SEED))
     path = HERE / "runs" / f"{name.split('/')[-1]}.npz"
     save(path, name, revision, scores, cost)
     print("wrote", path.relative_to(HERE))

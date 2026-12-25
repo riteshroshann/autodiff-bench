@@ -51,7 +51,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "numpy", specifier = ">=2.5" },
     { name = "safetensors", specifier = ">=0.6" },
-    { name = "tokenizers", specifier = ">=0.22" },
+    { name = "tokenizers", specifier = ">=1.0" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.16" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.16", index = "https://download.pytorch.org/whl/cpu" },
 ]

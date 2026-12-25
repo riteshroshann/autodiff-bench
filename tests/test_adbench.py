@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from adbench import REFERENCE, compare, finite_difference, systems, tiny, toy_batches
+from adbench import REFERENCE, compare, finite_difference, systems, tiny, toy_batches, without_masks
+from prompts import NAMES, ioi
 from report import compare_flips, flips, holm, relative_error, same_size_noise, top, verdict
 
 # Largest allowed relative error against finite differences of the float64 model.
@@ -70,3 +71,22 @@ def test_statistics():
     assert verdict(0.2, 0.3, 0.01) == "changes"
     assert verdict(0.0, 0.01, 1.0) == "no change"
     assert verdict(0.03, 0.09, 0.2) == "undecided"
+
+
+def test_prompts_repeat_the_wrong_name_and_end_before_the_right_one():
+    from tokenizers import Tokenizer
+    from tokenizers.models import WordLevel
+    from tokenizers.pre_tokenizers import Whitespace
+
+    text = "When After and went to the store park , gave a drink book"
+    words = set(text.split()) | set(NAMES.split())
+    tok = Tokenizer(WordLevel({w: i for i, w in enumerate(sorted(words))}))
+    tok.pre_tokenizer = Whitespace()
+    clean, corrupt, right, wrong = ioi(tok.compile(), 50, 0)[0]
+    assert clean.shape == corrupt.shape and len(clean) == 25
+    assert ((clean == wrong[:, None]).sum(1) == 2).all() and ((clean == right[:, None]).sum(1) == 1).all()
+    assert not ((corrupt == wrong[:, None]) | (corrupt == right[:, None])).any()
+
+
+def test_only_the_stored_masks_are_dropped():
+    assert set(without_masks(PARAMS | {"h.0.attn.bias": 0, "h.0.attn.masked_bias": 0})) == set(PARAMS)
