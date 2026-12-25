@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Autodiff-bench: do gradient differences between systems change a conclusion"
+type: software
+authors:
+  - family-names: Roshan
+    given-names: Ritesh
+    email: riteshroshansahoo01@gmail.com
+version: 0.1.0
+date-released: 2026-12-25
+license: MIT
+repository-code: "https://github.com/riteshroshann/autodiff-bench"
