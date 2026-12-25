@@ -7,9 +7,12 @@ requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Ritesh Roshan", email = "riteshroshansahoo01@gmail.com" }]
 dependencies = [
+    "huggingface-hub>=1",
     "jax>=0.12",
     "matplotlib>=3.11",
     "numpy>=2.5",
+    "safetensors>=0.6",
+    "tokenizers>=0.22",
     "torch>=2.16",
 ]
 
@@ -24,7 +27,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
